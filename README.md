@@ -32,6 +32,12 @@ One clean password box on `LogonUI`. Route seamlessly into either of two indepen
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/Dk0s8TAKQT8">
+    <img src="https://img.shields.io/badge/YouTube-Watch%20Full%20Demo%20%26%20Windows%2011%20Installation%20Walkthrough%20(1%3A41)-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Watch Full Demo & Windows 11 Installation Walkthrough on YouTube (1:41)" />
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/banner-preview.png" alt="DualLoginCP Single-Field Dual-Account Lock Screen Overview" width="100%" />
 </p>
 

@@ -32,6 +32,12 @@ Một ô nhập mật khẩu duy nhất trên màn hình đăng nhập (`LogonUI
 </p>
 
 <p align="center">
+  <a href="https://youtu.be/Dk0s8TAKQT8">
+    <img src="https://img.shields.io/badge/YouTube-Xem%20video%20Demo%20%26%20H%C6%B0%E1%BB%9Bng%20d%E1%BA%ABn%20c%C3%A0i%20%C4%91%E1%BA%B7t%20Windows%2011%20(1%3A41)-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="Xem video Demo & Hướng dẫn cài đặt chi tiết trên Windows 11 (1:41)" />
+  </a>
+</p>
+
+<p align="center">
   <img src="docs/banner-preview.png" alt="Tổng quan màn hình đăng nhập 1 ô duy nhất của DualLoginCP" width="100%" />
 </p>
 
