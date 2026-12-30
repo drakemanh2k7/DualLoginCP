@@ -1,0 +1,21 @@
+Windows Registry Editor Version 5.00
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\Credential Providers\{58fac9da-31e0-41c1-8b78-67f939c0b22b}]
+@="DualLoginCP"
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication\Credential Provider Filters\{a227867c-51f9-4087-9068-5777ba4c8371}]
+@="DualLoginCPFilter"
+
+[HKEY_CLASSES_ROOT\CLSID\{58fac9da-31e0-41c1-8b78-67f939c0b22b}]
+@="DualLoginCP"
+
+[HKEY_CLASSES_ROOT\CLSID\{58fac9da-31e0-41c1-8b78-67f939c0b22b}\InprocServer32]
+@="DualLoginCP.dll"
+"ThreadingModel"="Apartment"
+
+[HKEY_CLASSES_ROOT\CLSID\{a227867c-51f9-4087-9068-5777ba4c8371}]
+@="DualLoginCPFilter"
+
+[HKEY_CLASSES_ROOT\CLSID\{a227867c-51f9-4087-9068-5777ba4c8371}\InprocServer32]
+@="DualLoginCP.dll"
+"ThreadingModel"="Apartment"

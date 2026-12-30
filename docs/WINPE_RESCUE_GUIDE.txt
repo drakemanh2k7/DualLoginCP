@@ -1,0 +1,31 @@
+========================================================================
+ DualLoginCP - WinPE / WinRE Offline Rescue Guide (v1.0.0)
+========================================================================
+
+Use this rescue package if you ever need to remove DualLoginCP offline
+from Windows Recovery Environment (WinRE) or a WinPE bootable USB.
+
+STEP 1: Boot into WinRE or WinPE Command Prompt
+  - WinRE: Hold Shift while clicking Restart -> Troubleshoot ->
+           Advanced options -> Command Prompt.
+  - Or boot from a Windows Installation / WinPE USB and press Shift+F10.
+
+STEP 2: Unlock BitLocker (ONLY if your Windows drive uses BitLocker)
+  Check drive letters and BitLocker status:
+    manage-bde -status
+
+  Unlock the Windows partition (replace C: with the actual drive letter
+  shown by manage-bde -status, e.g. D: or E:):
+    manage-bde -unlock C: -RecoveryPassword <48-digit-recovery-key>
+
+STEP 3: Run the offline removal script
+    uninstall_winpe.bat
+
+  The script automatically locates the Windows partition, deletes
+  <drive>:\Windows\System32\DualLoginCP.dll, loads the offline SOFTWARE
+  registry hive, removes DualLoginCP Provider/Filter/CLSID/Config keys,
+  and unloads the hive cleanly.
+
+STEP 4: Restart the computer
+  Close Command Prompt and restart normally. The default Windows sign-in
+  screen will be fully restored.

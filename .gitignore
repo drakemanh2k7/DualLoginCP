@@ -1,0 +1,36 @@
+# Local static fallback hashes (NEVER commit personal hashes)
+src/ConfigHashes.h
+
+# Visual Studio / MSBuild artifacts
+.vs/
+**/x64/
+**/Win32/
+**/Debug/
+**/Release/
+**/SampleV2.98E74D71/
+**/DualLoginPinTool/
+*.obj
+*.pdb
+*.iobj
+*.ipdb
+*.lib
+*.exp
+*.res
+*.tlog
+*.log
+*.user
+*.suo
+*.sdf
+*.opensdf
+*.db
+
+# Release & installer outputs
+dist/
+*.exe
+*.dll
+*.zip
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
