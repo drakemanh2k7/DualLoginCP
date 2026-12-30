@@ -20,7 +20,7 @@ Một ô nhập mật khẩu duy nhất trên màn hình đăng nhập (`LogonUI
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-0ea5e9?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/network-100%25%20Offline-16a34a?style=flat-square" alt="100% Offline" />
-  <a href="#code-signing-policy"><img src="https://img.shields.io/badge/SignPath-Policy%20Ready-6366f1?style=flat-square" alt="Code Signing Policy" /></a>
+  <a href="#minh-bạch-biên-dịch--chứng-thực-build-provenance"><img src="https://img.shields.io/badge/provenance-GitHub%20Attestations-6366f1?style=flat-square" alt="GitHub Artifact Attestations" /></a>
 </p>
 
 </div>
@@ -45,7 +45,7 @@ DualLoginCP thay thế danh sách tài khoản ở góc dưới trái màn hình
 - **Hỗ trợ mật khẩu Windows đầy đủ (Local & Microsoft Account):** Gõ mật khẩu Windows đầy đủ của bất kỳ tài khoản nào trong 2 tài khoản rồi nhấn **Enter** để đăng nhập trực tiếp qua Windows LSA (hỗ trợ cả tài khoản **Local** `.` và **Microsoft Account** `MicrosoftAccount`).
 - **0% dữ liệu cá nhân trong `DualLoginCP.dll`:** File DLL hoàn toàn dùng chung. Toàn bộ cấu hình tài khoản, mã băm SHA-256 và kho PIN được lưu trong `HKLM\SOFTWARE\DualLoginCP` với quyền ACL nghiêm ngặt chỉ dành cho `SYSTEM` và `Administrators`.
 - **4 trụ cột minh bạch & an toàn:**
-  - **100% Mã nguồn mở + Build tự động trên GitHub Actions:** Đính kèm `SHA256SUMS.txt` để đối chiếu toàn vẹn.
+  - **100% Mã nguồn mở & Build kiểm chứng mật mã trên GitHub Actions:** Đính kèm **GitHub Artifact Attestations (SLSA Build Provenance)** và `SHA256SUMS.txt` để đối chiếu toàn vẹn.
   - **100% Offline, không telemetry:** Không kết nối mạng, không thu thập hay gửi bất kỳ dữ liệu nào ra ngoài.
   - **An toàn tuyệt đối với UAC & chống khóa máy:** Bộ lọc `ICredentialProviderFilter` **không bao giờ lọc `CPUS_CREDUI`** (hộp thoại UAC giữ nguyên) và **tự động pass-through** về màn hình đăng nhập gốc nếu Registry chưa có slot hợp lệ.
   - **Gói cứu hộ ngoại tuyến sẵn sàng:** Đóng gói sẵn `DualLoginCP-WinPE-Rescue` (`uninstall_winpe.bat`) kèm hướng dẫn mở khóa **BitLocker**.
@@ -96,34 +96,33 @@ Bắt buộc vào **Settings → Accounts → Sign-in options** và **TẮT** m�
 
 ---
 
-## Cảnh báo Windows SmartScreen ("Unknown publisher") & Xác minh `SHA256SUMS.txt`
+## Cảnh báo Windows SmartScreen ("Unknown publisher") & Xác minh toàn vẹn tệp
 
-Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp từ GitHub Actions (chưa mua chứng chỉ EV Code Signing thương mại), Windows SmartScreen có thể hiển thị cảnh báo **"Windows protected your PC — Unknown publisher"** khi chạy lần đầu.
+Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp từ GitHub Actions (chưa mua chứng chỉ Authenticode Code Signing thương mại), Windows SmartScreen có thể hiển thị cảnh báo **"Windows protected your PC — Unknown publisher"** khi chạy lần đầu.
 
 Để xác minh bộ cài là nguyên bản, chưa bị chỉnh sửa:
-1. Mở PowerShell tại thư mục chứa file đã tải và chạy:
+1. **Đối chiếu mã băm `SHA256SUMS.txt`:** Mở PowerShell tại thư mục chứa file đã tải và chạy:
    ```powershell
    Get-FileHash .\DualLoginCP-Setup-v1.0.0-x64.exe -Algorithm SHA256
    Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.0.zip -Algorithm SHA256
    ```
-2. Đối chiếu chuỗi `Hash` nhận được với tệp **`SHA256SUMS.txt`** đi kèm trong cùng bản Release (hoặc tự biên dịch trực tiếp từ mã nguồn theo hướng dẫn bên dưới).
-3. Nếu mã băm khớp 100%, nhấn **More info → Run anyway** trên hộp thoại SmartScreen để tiếp tục cài đặt.
+   Đối chiếu chuỗi `Hash` nhận được với tệp **`SHA256SUMS.txt`** đi kèm trong cùng bản Release.
+2. **Xác minh chứng thực nguồn gốc biên dịch SLSA (GitHub CLI — áp dụng từ các bản build/release sau `v1.0.0`):**
+   ```powershell
+   gh attestation verify .\DualLoginCP-Setup-v<version>-x64.exe --owner drakemanh2k7
+   ```
+   Lệnh này dùng chữ ký OIDC của GitHub để chứng minh mật mã rằng tệp cài đặt được biên dịch nguyên bản trên GitHub Actions trực tiếp từ mã nguồn công khai của repo này.
+3. Khi đã xác minh khớp 100% (hoặc tự biên dịch từ mã nguồn theo hướng dẫn bên dưới), nhấn **More info → Run anyway** trên hộp thoại SmartScreen để tiếp tục cài đặt.
 
 ---
 
-## Code Signing Policy
+## Minh bạch biên dịch & Chứng thực Build Provenance
 
-> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
->
-> *(Chú thích: Chữ ký số SignPath Foundation áp dụng cho các bản phát hành chính thức sau khi đơn đăng ký SignPath Foundation được xét duyệt. Trong thời gian chờ duyệt đối với bản `v1.0.0` hiện tại, vui lòng xác minh tệp cài đặt bằng `SHA256SUMS.txt` theo hướng dẫn ở mục SmartScreen phía trên.)*
-
-### Build & Signing Transparency
-- **Automated Public Builds Only:** Toàn bộ tệp phát hành (`.exe`, `.dll`) chỉ được biên dịch tự động trên **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) từ mã nguồn công khai tại `https://github.com/drakemanh2k7/DualLoginCP`. Không ký các tệp biên dịch cục bộ từ máy cá nhân.
-- **Team Roles (SignPath Foundation):**
-  - **Authors / Committers:** `drakemanh2k7`
-  - **Reviewers:** `drakemanh2k7`
-  - **Approvers:** `drakemanh2k7`
-- **Privacy Policy:** DualLoginCP hoạt động hoàn toàn ngoại tuyến (**100% offline**) trên máy tính cục bộ. Phần mềm **không thu thập, không lưu trữ từ xa và không gửi bất kỳ dữ liệu người dùng, thông tin đăng nhập hay telemetry nào** ra bên ngoài.
+- **Chỉ phát hành từ GitHub Actions công khai:** Toàn bộ tệp phát hành (`.exe`, `.zip`) chỉ được biên dịch tự động trên **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) từ mã nguồn công khai tại `https://github.com/drakemanh2k7/DualLoginCP`. Không phát hành tệp biên dịch cục bộ từ máy cá nhân.
+- **GitHub Artifact Attestations (SLSA Build Provenance):** Quy trình CI tự động sinh chứng thực nguồn gốc biên dịch (`actions/attest-build-provenance@v4`) cho tệp cài đặt và gói cứu hộ song song với `SHA256SUMS.txt`.
+- **Gửi duyệt Microsoft Defender SmartScreen:** Bộ cài chính thức được gửi trực tiếp tới cổng **Microsoft Security Intelligence (`wdsi/filesubmission`)** dành cho nhà phát triển để giảm cảnh báo nhầm từ SmartScreen.
+- **Trạng thái Code Signing:** Dự án hiện chưa sử dụng chứng chỉ Authenticode thương mại có trả phí. Người dùng có thể xác minh bộ cài qua `SHA256SUMS.txt`, GitHub Artifact Attestations hoặc tự build từ mã nguồn.
+- **Chính sách quyền riêng tư (Privacy Policy):** DualLoginCP hoạt động hoàn toàn ngoại tuyến (**100% offline**) trên máy tính cục bộ. Phần mềm **không thu thập, không lưu trữ từ xa và không gửi bất kỳ dữ liệu người dùng, thông tin đăng nhập hay telemetry nào** ra bên ngoài.
 
 ---
 

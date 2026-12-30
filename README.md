@@ -20,7 +20,7 @@ One clean password box on `LogonUI`. Route seamlessly into either of two indepen
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-0ea5e9?style=flat-square" alt="Windows 10/11 x64" />
   <img src="https://img.shields.io/badge/network-100%25%20Offline-16a34a?style=flat-square" alt="100% Offline" />
-  <a href="#code-signing-policy"><img src="https://img.shields.io/badge/SignPath-Policy%20Ready-6366f1?style=flat-square" alt="Code Signing Policy" /></a>
+  <a href="#build-provenance--transparency"><img src="https://img.shields.io/badge/provenance-GitHub%20Attestations-6366f1?style=flat-square" alt="GitHub Artifact Attestations" /></a>
 </p>
 
 </div>
@@ -45,7 +45,7 @@ On a standard Windows sign-in screen, every local or Microsoft account is listed
 - **Full Windows Password Support (Local & Microsoft Account):** Type the full Windows password of either account and press **Enter** to authenticate directly with Windows LSA — supporting both Local accounts (`.`) and Microsoft Accounts (`MicrosoftAccount`).
 - **0% Personal Data in the Binary:** `DualLoginCP.dll` is completely generic and identical for everyone. All account metadata, SHA-256 hashes, and encrypted vaults live in `HKLM\SOFTWARE\DualLoginCP` with a strict DACL granting access **only to `SYSTEM` and `Administrators`**.
 - **Built for Safety First:**
-  - **100% Open Source & Reproducible CI:** Built automatically on public GitHub Actions with verifiable `SHA256SUMS.txt`.
+  - **100% Open Source & Cryptographically Verifiable CI:** Built automatically on public GitHub Actions with **GitHub Artifact Attestations (SLSA Build Provenance)** and `SHA256SUMS.txt`.
   - **100% Offline / Zero Telemetry:** No sockets, no HTTP requests, no analytics, no cloud storage.
   - **UAC Untouched & Auto Pass-Through:** `ICredentialProviderFilter` **never filters `CPUS_CREDUI`** (UAC prompts remain 100% native) and automatically passes through to Windows' default logon screen if no valid slot is configured in Registry.
   - **Offline Rescue Ready:** Ships with a dedicated `DualLoginCP-WinPE-Rescue` package (`uninstall_winpe.bat`) with explicit **BitLocker** unlock instructions.
@@ -96,33 +96,33 @@ Before signing out, open **Settings → Accounts → Sign-in options** and turn 
 
 ---
 
-## Windows SmartScreen ("Unknown publisher") & `SHA256SUMS.txt` Verification
+## Windows SmartScreen ("Unknown publisher") & Integrity Verification
 
-Because DualLoginCP is an independent open-source project published directly from GitHub Actions without a commercial EV Code Signing certificate, Windows SmartScreen may display **"Windows protected your PC — Unknown publisher"** on first launch.
+Because DualLoginCP is an independent open-source project published directly from GitHub Actions without a commercial Authenticode Code Signing certificate, Windows SmartScreen may display **"Windows protected your PC — Unknown publisher"** on first launch.
 
 To verify that your downloaded files are genuine and unmodified:
-1. Open PowerShell in your download folder and run:
+1. **Verify SHA-256 Checksums (`SHA256SUMS.txt`):** Open PowerShell in your download folder and run:
    ```powershell
    Get-FileHash .\DualLoginCP-Setup-v1.0.0-x64.exe -Algorithm SHA256
    Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.0.zip -Algorithm SHA256
    ```
-2. Compare the resulting `Hash` values against **`SHA256SUMS.txt`** from the same GitHub Release (or compile from source directly using the build instructions below).
-3. Once verified 100%, click **More info → Run anyway** on the SmartScreen prompt to proceed.
+   Compare the resulting `Hash` values against **`SHA256SUMS.txt`** from the same GitHub Release.
+2. **Verify Cryptographic SLSA Build Provenance (GitHub CLI — releases after `v1.0.0`):**
+   ```powershell
+   gh attestation verify .\DualLoginCP-Setup-v<version>-x64.exe --owner drakemanh2k7
+   ```
+   This cryptographically proves via GitHub's Sigstore OIDC attestation that the binary was compiled unmodified on GitHub Actions directly from this public repository.
+3. Once verified 100% (or after compiling directly from source below), click **More info → Run anyway** on the SmartScreen prompt to proceed.
 
 ---
 
-## Code Signing Policy
+## Build Provenance & Transparency
 
-> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
->
-> *(Note: SignPath Foundation code signing applies to official releases once the SignPath Foundation application is approved. While approval is pending for `v1.0.0`, please verify release files using `SHA256SUMS.txt` as shown in the SmartScreen section above.)*
-
-### Build & Signing Transparency
-- **Automated Public Builds Only:** All release binaries (`.exe`, `.dll`) are built exclusively on **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) from the public source code at `https://github.com/drakemanh2k7/DualLoginCP`. Locally compiled binaries are never signed.
-- **Team Roles (SignPath Foundation):**
-  - **Authors / Committers:** `drakemanh2k7`
-  - **Reviewers:** `drakemanh2k7`
-  - **Approvers:** `drakemanh2k7`
+### Automated Public Builds & Attestations
+- **GitHub Actions Only:** All release binaries (`.exe`, `.zip`) are compiled exclusively on public **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) from `https://github.com/drakemanh2k7/DualLoginCP`. Locally compiled binaries are never published as releases.
+- **GitHub Artifact Attestations (SLSA Provenance):** The CI workflow generates signed build provenance attestations (`actions/attest-build-provenance@v4`) for release binaries alongside `SHA256SUMS.txt`.
+- **Microsoft Defender SmartScreen Submission:** Release installers are submitted to **Microsoft Security Intelligence (`wdsi/filesubmission`)** as clean open-source developer builds to minimize SmartScreen false positives.
+- **Code Signing Status:** DualLoginCP does not currently hold a paid commercial Authenticode certificate. Users can verify official builds via `SHA256SUMS.txt`, GitHub Artifact Attestations, or compile directly from source.
 - **Privacy Policy:** DualLoginCP operates **100% offline** on the local computer. The software **does not collect, store remotely, or transmit any user data, credentials, or telemetry** of any kind.
 
 ---
