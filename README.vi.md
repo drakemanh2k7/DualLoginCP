@@ -27,8 +27,9 @@ Một ô nhập mật khẩu duy nhất trên màn hình đăng nhập (`LogonUI
 
 ---
 
-<!-- Vị trí ảnh GIF demo trực tiếp: sau khi quay docs/demo.gif (15 giây), bỏ comment dòng dưới -->
-<!-- <p align="center"><img src="docs/demo.gif" alt="DualLoginCP Live Demo" width="100%" /></p> -->
+<p align="center">
+  <img src="docs/demo.gif" alt="DualLoginCP Live Demo" width="100%" />
+</p>
 
 <p align="center">
   <img src="docs/banner-preview.png" alt="Tổng quan màn hình đăng nhập 1 ô duy nhất của DualLoginCP" width="100%" />

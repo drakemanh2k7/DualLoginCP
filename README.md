@@ -27,8 +27,9 @@ One clean password box on `LogonUI`. Route seamlessly into either of two indepen
 
 ---
 
-<!-- Live Demo Slot: Once you record a 15-second demo GIF and save it as docs/demo.gif, uncomment the line below -->
-<!-- <p align="center"><img src="docs/demo.gif" alt="DualLoginCP Live Demo" width="100%" /></p> -->
+<p align="center">
+  <img src="docs/demo.gif" alt="DualLoginCP Live Demo" width="100%" />
+</p>
 
 <p align="center">
   <img src="docs/banner-preview.png" alt="DualLoginCP Single-Field Dual-Account Lock Screen Overview" width="100%" />
