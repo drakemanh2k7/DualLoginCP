@@ -82,13 +82,15 @@ When you change the Windows password of one of your two accounts, DualLoginCP ha
 
 ## Quick Installation (Recommended)
 
-1. Download `DualLoginCP-Setup-v1.0.0-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.0.zip`, and `SHA256SUMS.txt` from [**GitHub Releases**](https://github.com/drakemanh2k7/DualLoginCP/releases).
+1. Download `DualLoginCP-Setup-v1.0.1-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.1.zip`, and `SHA256SUMS.txt` from [**GitHub Releases**](https://github.com/drakemanh2k7/DualLoginCP/releases).
 2. Verify file integrity using `SHA256SUMS.txt` (see the SmartScreen & `Get-FileHash` section below).
-3. Run `DualLoginCP-Setup-v1.0.0-x64.exe` as **Administrator**:
+3. Run `DualLoginCP-Setup-v1.0.1-x64.exe` as **Administrator**:
+   - Select your preferred installer language (**English** by default, or **Tiếng Việt**).
    - Choose **1 of the 3 `RecoveryMode` options** (`Hybrid` is selected by default).
    - The installer copies `DualLoginCP.dll` to `System32`, installs `DualLoginPinTool.exe` and helper scripts to `C:\Program Files\DualLoginCP\`, registers the Provider & Filter CLSIDs, and creates Start Menu shortcuts.
    - At the end of setup, the initial configuration wizard opens automatically to configure your 2 accounts and Quick PINs.
-4. **Updating passwords or rotating Quick PINs later:** Open **Start Menu → `DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`).
+4. **Pre-reboot health check (recommended):** Open **Start Menu → `DualLoginCP - Health Check (Doctor)`** (or run `powershell -ExecutionPolicy Bypass -File "C:\Program Files\DualLoginCP\dual-login-doctor.ps1"` as Administrator) to run a read-only check of DLL, Registry, TPM 2.0, BitLocker, and Microsoft Account readiness before restarting.
+5. **Updating passwords or rotating Quick PINs later:** Open **Start Menu → `DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`, supports `-Lang en|vi`).
 
 ### Important Note for Microsoft Accounts (MSA) on Windows 11
 Before signing out, open **Settings → Accounts → Sign-in options** and turn **OFF**:
@@ -103,13 +105,13 @@ Because DualLoginCP is an independent open-source project published directly fro
 To verify that your downloaded files are genuine and unmodified:
 1. **Verify SHA-256 Checksums (`SHA256SUMS.txt`):** Open PowerShell in your download folder and run:
    ```powershell
-   Get-FileHash .\DualLoginCP-Setup-v1.0.0-x64.exe -Algorithm SHA256
-   Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.0.zip -Algorithm SHA256
+   Get-FileHash .\DualLoginCP-Setup-v1.0.1-x64.exe -Algorithm SHA256
+   Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.1.zip -Algorithm SHA256
    ```
    Compare the resulting `Hash` values against **`SHA256SUMS.txt`** from the same GitHub Release.
-2. **Verify Cryptographic SLSA Build Provenance (GitHub CLI — releases after `v1.0.0`):**
+2. **Verify Cryptographic SLSA Build Provenance (GitHub CLI — `v1.0.1` and newer):**
    ```powershell
-   gh attestation verify .\DualLoginCP-Setup-v<version>-x64.exe --owner drakemanh2k7
+   gh attestation verify .\DualLoginCP-Setup-v1.0.1-x64.exe --owner drakemanh2k7
    ```
    This cryptographically proves via GitHub's Sigstore OIDC attestation that the binary was compiled unmodified on GitHub Actions directly from this public repository.
 3. Once verified 100% (or after compiling directly from source below), click **More info → Run anyway** on the SmartScreen prompt to proceed.
@@ -122,7 +124,7 @@ To verify that your downloaded files are genuine and unmodified:
 - **GitHub Actions Only:** All release binaries (`.exe`, `.zip`) are compiled exclusively on public **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) from `https://github.com/drakemanh2k7/DualLoginCP`. Locally compiled binaries are never published as releases.
 - **GitHub Artifact Attestations (SLSA Provenance):** The CI workflow generates signed build provenance attestations (`actions/attest-build-provenance@v4`) for release binaries alongside `SHA256SUMS.txt`.
 - **Microsoft Defender SmartScreen Submission:** Release installers are submitted to **Microsoft Security Intelligence (`wdsi/filesubmission`)** as clean open-source developer builds to minimize SmartScreen false positives.
-- **Code Signing Status:** DualLoginCP does not currently hold a paid commercial Authenticode certificate. Users can verify official builds via `SHA256SUMS.txt`, GitHub Artifact Attestations, or compile directly from source.
+- **Code Signing Status:** DualLoginCP is currently released without a commercial Authenticode code-signing certificate and plans to re-apply to **SignPath Foundation** once it meets community adoption criteria; in the meantime, users can verify official builds via `SHA256SUMS.txt`, GitHub Artifact Attestations, or compile directly from source.
 - **Privacy Policy:** DualLoginCP operates **100% offline** on the local computer. The software **does not collect, store remotely, or transmit any user data, credentials, or telemetry** of any kind.
 
 ---
@@ -132,8 +134,8 @@ To verify that your downloaded files are genuine and unmodified:
 Before restarting your machine for the first time after installing DualLoginCP, confirm all 4 items:
 1. **Back up your 48-digit BitLocker Recovery Key** externally (paper, phone, or Microsoft account) if BitLocker / Device Encryption is enabled.
 2. **Keep the full Windows passwords** for both accounts safely recorded.
-3. **Copy `uninstall_winpe.bat`** (from `C:\Program Files\DualLoginCP\` or `DualLoginCP-WinPE-Rescue-v1.0.0.zip`) onto a rescue USB drive.
-4. **Verify UAC:** Open Start → right-click `cmd` → **Run as administrator** to confirm the UAC dialog renders normally before rebooting.
+3. **Copy `uninstall_winpe.bat`** (from `C:\Program Files\DualLoginCP\` or `DualLoginCP-WinPE-Rescue-v1.0.1.zip`) onto a rescue USB drive.
+4. **Run Health Check & Verify UAC:** Run **Start Menu → `DualLoginCP - Health Check (Doctor)`** and open Start → right-click `cmd` → **Run as administrator** to confirm the UAC dialog renders normally before rebooting.
 
 ---
 

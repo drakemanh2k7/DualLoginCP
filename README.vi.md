@@ -82,13 +82,15 @@ Khi bạn đổi mật khẩu Windows của 1 trong 2 tài khoản, DualLoginCP 
 
 ## Cài đặt nhanh bằng trình cài đặt `.exe` (Khuyên dùng)
 
-1. Tải `DualLoginCP-Setup-v1.0.0-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.0.zip` và `SHA256SUMS.txt` tại trang [**Releases**](https://github.com/drakemanh2k7/DualLoginCP/releases).
+1. Tải `DualLoginCP-Setup-v1.0.1-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.1.zip` và `SHA256SUMS.txt` tại trang [**Releases**](https://github.com/drakemanh2k7/DualLoginCP/releases).
 2. Kiểm tra tính toàn vẹn file (xem mục SmartScreen & `Get-FileHash` bên dưới).
-3. Chạy `DualLoginCP-Setup-v1.0.0-x64.exe` bằng quyền **Administrator**:
+3. Chạy `DualLoginCP-Setup-v1.0.1-x64.exe` bằng quyền **Administrator**:
+   - Chọn ngôn ngữ cài đặt (**English** mặc định hoặc **Tiếng Việt**).
    - Chọn **1 trong 3 chế độ đồng bộ** (`Hybrid` được chọn mặc định).
    - Trình cài đặt sẽ copy `DualLoginCP.dll` vào `System32`, cài `DualLoginPinTool.exe` & các script vào `C:\Program Files\DualLoginCP\`, đăng ký Registry và tạo shortcut Start Menu.
    - Cuối quá trình cài đặt, cửa sổ cấu hình ban đầu cho 2 tài khoản & Quick PIN sẽ tự động mở.
-4. **Cập nhật mật khẩu hoặc đổi Quick PIN về sau:** mở **Start Menu → `DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`).
+4. **Kiểm tra sức khỏe trước khi khởi động lại (khuyên dùng):** Mở **Start Menu → `DualLoginCP - Health Check (Doctor)`** (hoặc chạy `powershell -ExecutionPolicy Bypass -File "C:\Program Files\DualLoginCP\dual-login-doctor.ps1"` bằng quyền Administrator) để kiểm tra chỉ đọc DLL, Registry, TPM 2.0, BitLocker và Microsoft Account trước khi restart.
+5. **Cập nhật mật khẩu hoặc đổi Quick PIN về sau:** mở **Start Menu → `DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`, hỗ trợ `-Lang en|vi`).
 
 ### Nếu dùng tài khoản Microsoft (MSA) trên Windows 11
 Bắt buộc vào **Settings → Accounts → Sign-in options** và **TẮT** mục:
@@ -103,13 +105,13 @@ Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp t
 Để xác minh bộ cài là nguyên bản, chưa bị chỉnh sửa:
 1. **Đối chiếu mã băm `SHA256SUMS.txt`:** Mở PowerShell tại thư mục chứa file đã tải và chạy:
    ```powershell
-   Get-FileHash .\DualLoginCP-Setup-v1.0.0-x64.exe -Algorithm SHA256
-   Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.0.zip -Algorithm SHA256
+   Get-FileHash .\DualLoginCP-Setup-v1.0.1-x64.exe -Algorithm SHA256
+   Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.1.zip -Algorithm SHA256
    ```
    Đối chiếu chuỗi `Hash` nhận được với tệp **`SHA256SUMS.txt`** đi kèm trong cùng bản Release.
-2. **Xác minh chứng thực nguồn gốc biên dịch SLSA (GitHub CLI — áp dụng từ các bản build/release sau `v1.0.0`):**
+2. **Xác minh chứng thực nguồn gốc biên dịch SLSA (GitHub CLI — từ `v1.0.1` trở đi):**
    ```powershell
-   gh attestation verify .\DualLoginCP-Setup-v<version>-x64.exe --owner drakemanh2k7
+   gh attestation verify .\DualLoginCP-Setup-v1.0.1-x64.exe --owner drakemanh2k7
    ```
    Lệnh này dùng chữ ký OIDC của GitHub để chứng minh mật mã rằng tệp cài đặt được biên dịch nguyên bản trên GitHub Actions trực tiếp từ mã nguồn công khai của repo này.
 3. Khi đã xác minh khớp 100% (hoặc tự biên dịch từ mã nguồn theo hướng dẫn bên dưới), nhấn **More info → Run anyway** trên hộp thoại SmartScreen để tiếp tục cài đặt.
@@ -121,7 +123,7 @@ Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp t
 - **Chỉ phát hành từ GitHub Actions công khai:** Toàn bộ tệp phát hành (`.exe`, `.zip`) chỉ được biên dịch tự động trên **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) từ mã nguồn công khai tại `https://github.com/drakemanh2k7/DualLoginCP`. Không phát hành tệp biên dịch cục bộ từ máy cá nhân.
 - **GitHub Artifact Attestations (SLSA Build Provenance):** Quy trình CI tự động sinh chứng thực nguồn gốc biên dịch (`actions/attest-build-provenance@v4`) cho tệp cài đặt và gói cứu hộ song song với `SHA256SUMS.txt`.
 - **Gửi duyệt Microsoft Defender SmartScreen:** Bộ cài chính thức được gửi trực tiếp tới cổng **Microsoft Security Intelligence (`wdsi/filesubmission`)** dành cho nhà phát triển để giảm cảnh báo nhầm từ SmartScreen.
-- **Trạng thái Code Signing:** Dự án hiện chưa sử dụng chứng chỉ Authenticode thương mại có trả phí. Người dùng có thể xác minh bộ cài qua `SHA256SUMS.txt`, GitHub Artifact Attestations hoặc tự build từ mã nguồn.
+- **Trạng thái Code Signing:** Dự án hiện phát hành chưa có chứng chỉ Authenticode thương mại và dự định nộp lại **SignPath Foundation** khi đạt đủ tiêu chí cộng đồng; hiện tại người dùng có thể xác minh bộ cài qua `SHA256SUMS.txt`, GitHub Artifact Attestations hoặc tự build từ mã nguồn.
 - **Chính sách quyền riêng tư (Privacy Policy):** DualLoginCP hoạt động hoàn toàn ngoại tuyến (**100% offline**) trên máy tính cục bộ. Phần mềm **không thu thập, không lưu trữ từ xa và không gửi bất kỳ dữ liệu người dùng, thông tin đăng nhập hay telemetry nào** ra bên ngoài.
 
 ---
@@ -131,8 +133,8 @@ Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp t
 Trước khi restart máy lần đầu sau khi cài DualLoginCP, hãy kiểm tra đủ 4 mục sau:
 1. **Sao lưu BitLocker Recovery Key (48 số)** ra ngoài máy (giấy, điện thoại, hoặc tài khoản Microsoft) nếu máy có bật BitLocker / Device Encryption.
 2. **Ghi nhớ / lưu mật khẩu đầy đủ** của cả 2 tài khoản Windows.
-3. **Chép sẵn `uninstall_winpe.bat`** (từ `C:\Program Files\DualLoginCP\` hoặc gói `DualLoginCP-WinPE-Rescue-v1.0.0.zip`) ra USB cứu hộ.
-4. **Kiểm tra UAC:** mở thử `cmd` → **Run as administrator** để xác nhận hộp thoại UAC hiển thị bình thường trước khi khởi động lại.
+3. **Chép sẵn `uninstall_winpe.bat`** (từ `C:\Program Files\DualLoginCP\` hoặc gói `DualLoginCP-WinPE-Rescue-v1.0.1.zip`) ra USB cứu hộ.
+4. **Chạy Health Check & kiểm tra UAC:** mở **Start Menu → `DualLoginCP - Health Check (Doctor)`** và mở thử `cmd` → **Run as administrator** để xác nhận hộp thoại UAC hiển thị bình thường trước khi khởi động lại.
 
 ---
 
