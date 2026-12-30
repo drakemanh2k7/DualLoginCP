@@ -15,7 +15,7 @@ One clean password box on `LogonUI`. Route seamlessly into either of two indepen
 </p>
 
 <p>
-  <a href="https://github.com/drakemanh2k7/DualLoginCP/releases"><img src="https://img.shields.io/github/v/release/drakemanh2k7/DualLoginCP?style=flat-square&color=2563eb" alt="Latest Release" /></a>
+  <a href="https://github.com/drakemanh2k7/DualLoginCP/releases"><img src="https://img.shields.io/github/v/tag/drakemanh2k7/DualLoginCP?sort=semver&label=release&style=flat-square&color=2563eb" alt="Latest Release" /></a>
   <a href="https://github.com/drakemanh2k7/DualLoginCP/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/drakemanh2k7/DualLoginCP/build.yml?style=flat-square&label=GitHub%20Actions%20Build" alt="CI Build" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-0ea5e9?style=flat-square" alt="Windows 10/11 x64" />
