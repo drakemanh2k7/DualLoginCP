@@ -55,6 +55,22 @@ Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp t
 
 ---
 
+## Code Signing Policy
+
+> Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+>
+> *(Chú thích: Chữ ký số SignPath Foundation áp dụng cho các bản phát hành chính thức sau khi đơn đăng ký SignPath Foundation được xét duyệt. Trong thời gian chờ duyệt đối với bản `v1.0.0` hiện tại, vui lòng xác minh tệp cài đặt bằng `SHA256SUMS.txt` theo hướng dẫn ở mục SmartScreen phía trên.)*
+
+### Build & Signing Transparency
+- **Automated Public Builds Only:** Toàn bộ tệp phát hành (`.exe`, `.dll`) chỉ được biên dịch tự động trên **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) từ mã nguồn công khai tại `https://github.com/drakemanh2k7/DualLoginCP`. Không ký các tệp biên dịch cục bộ từ máy cá nhân.
+- **Team Roles (SignPath Foundation):**
+  - **Authors / Committers:** `drakemanh2k7`
+  - **Reviewers:** `drakemanh2k7`
+  - **Approvers:** `drakemanh2k7`
+- **Privacy Policy:** DualLoginCP hoạt động hoàn toàn ngoại tuyến (**100% offline**) trên máy tính cục bộ. Phần mềm **không thu thập, không lưu trữ từ xa và không gửi bất kỳ dữ liệu người dùng, thông tin đăng nhập hay telemetry nào** ra bên ngoài.
+
+---
+
 ## Checklist BẮT BUỘC trước khi khởi động lại máy
 
 Trước khi restart máy lần đầu sau khi cài DualLoginCP, hãy kiểm tra đủ 4 mục sau:
