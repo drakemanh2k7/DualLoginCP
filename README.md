@@ -1,57 +1,112 @@
+<div align="center">
+
+<img src="docs/logo.png" alt="DualLoginCP Logo" width="112" />
+
 # DualLoginCP
 
-**Dual-Account Single-Password Windows Credential Provider** cho Windows 10 / Windows 11 (x64).
+**Dual-Account Single-Password Windows Credential Provider for Windows 10 & Windows 11 (x64)**
 
-DualLoginCP thay thế danh sách tài khoản trên màn hình đăng nhập (`LogonUI`) bằng **một ô nhập duy nhất**:
-- Gõ **Quick PIN** của tài khoản 1 hoặc tài khoản 2 → **tự động đăng nhập ngay không cần nhấn Enter** (mật khẩu thật được giải mã trong RAM từ kho 3 lớp `PBKDF2 + AES-256-GCM + TPM 2.0 + DPAPI`).
-- Gõ **mật khẩu Windows đầy đủ** của bất kỳ tài khoản nào trong 2 tài khoản → nhấn Enter để đăng nhập trực tiếp (hỗ trợ cả tài khoản **Local** `.` và **Microsoft Account** `MicrosoftAccount`).
-- `DualLoginCP.dll` chứa **0% dữ liệu cá nhân** — toàn bộ cấu hình tài khoản, mã băm và kho PIN đều đọc từ `HKLM\SOFTWARE\DualLoginCP` (ACL chỉ cấp quyền cho `SYSTEM` và `Administrators`).
-- **An toàn tuyệt đối với UAC & chống khóa máy:** Bộ lọc `ICredentialProviderFilter` **không bao giờ lọc `CPUS_CREDUI`** (hộp thoại UAC giữ nguyên) và **tự động pass-through** nếu Registry chưa cấu hình slot hợp lệ.
+One clean password box on `LogonUI`. Route seamlessly into either of two independent Windows accounts (Local or Microsoft Account) via **Quick PIN auto-logon** or **full Windows password** — with **0% personal data compiled into the DLL**, **100% offline execution**, and **full UAC & WinPE rescue safety**.
+
+<p>
+  <strong>🌐 Language:</strong>
+  <b>English</b> &nbsp;|&nbsp;
+  <a href="README.vi.md">Tiếng Việt</a>
+</p>
+
+<p>
+  <a href="https://github.com/drakemanh2k7/DualLoginCP/releases"><img src="https://img.shields.io/github/v/release/drakemanh2k7/DualLoginCP?style=flat-square&color=2563eb" alt="Latest Release" /></a>
+  <a href="https://github.com/drakemanh2k7/DualLoginCP/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/drakemanh2k7/DualLoginCP/build.yml?style=flat-square&label=GitHub%20Actions%20Build" alt="CI Build" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10b981?style=flat-square" alt="MIT License" /></a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-0ea5e9?style=flat-square" alt="Windows 10/11 x64" />
+  <img src="https://img.shields.io/badge/network-100%25%20Offline-16a34a?style=flat-square" alt="100% Offline" />
+  <a href="#code-signing-policy"><img src="https://img.shields.io/badge/SignPath-Policy%20Ready-6366f1?style=flat-square" alt="Code Signing Policy" /></a>
+</p>
+
+</div>
 
 ---
 
-## So sánh 3 chế độ đồng bộ khi đổi mật khẩu Windows (`RecoveryMode`)
+<!-- Live Demo Slot: Once you record a 15-second demo GIF and save it as docs/demo.gif, uncomment the line below -->
+<!-- <p align="center"><img src="docs/demo.gif" alt="DualLoginCP Live Demo" width="100%" /></p> -->
 
-Khi bạn đổi mật khẩu Windows của 1 trong 2 tài khoản, DualLoginCP lưu chế độ xử lý tại `HKLM\SOFTWARE\DualLoginCP\Config\RecoveryMode` (bắt buộc chọn khi cài `.exe` hoặc khi build từ source):
+<p align="center">
+  <img src="docs/banner-preview.png" alt="DualLoginCP Single-Field Dual-Account Lock Screen Overview" width="100%" />
+</p>
 
-| Chế độ (`RecoveryMode`) | Cách hoạt động khi đổi mật khẩu Windows | Ưu điểm | Phù hợp với |
+---
+
+## Why DualLoginCP?
+
+On a standard Windows sign-in screen, every local or Microsoft account is listed openly in the bottom-left corner. If you want a **minimal, privacy-conscious lock screen** that keeps two separate Windows workspaces (for example, *Work* vs. *Personal*) behind **a single anonymous password box**, DualLoginCP replaces the visible user list at `CPUS_LOGON` and `CPUS_UNLOCK_WORKSTATION` with one clean tile:
+
+- **Quick PIN Instant Auto-Logon (No Enter Needed):** Type Quick PIN #1 or Quick PIN #2 to sign in immediately into the matching Windows account. The real Windows password is decrypted strictly in RAM from a 3-layer hardware-bound vault (`PBKDF2-HMAC-SHA256` + `AES-256-GCM` + `TPM 2.0` + `DPAPI`) and wiped with `SecureZeroMemory`.
+- **Full Windows Password Support (Local & Microsoft Account):** Type the full Windows password of either account and press **Enter** to authenticate directly with Windows LSA — supporting both Local accounts (`.`) and Microsoft Accounts (`MicrosoftAccount`).
+- **0% Personal Data in the Binary:** `DualLoginCP.dll` is completely generic and identical for everyone. All account metadata, SHA-256 hashes, and encrypted vaults live in `HKLM\SOFTWARE\DualLoginCP` with a strict DACL granting access **only to `SYSTEM` and `Administrators`**.
+- **Built for Safety First:**
+  - **100% Open Source & Reproducible CI:** Built automatically on public GitHub Actions with verifiable `SHA256SUMS.txt`.
+  - **100% Offline / Zero Telemetry:** No sockets, no HTTP requests, no analytics, no cloud storage.
+  - **UAC Untouched & Auto Pass-Through:** `ICredentialProviderFilter` **never filters `CPUS_CREDUI`** (UAC prompts remain 100% native) and automatically passes through to Windows' default logon screen if no valid slot is configured in Registry.
+  - **Offline Rescue Ready:** Ships with a dedicated `DualLoginCP-WinPE-Rescue` package (`uninstall_winpe.bat`) with explicit **BitLocker** unlock instructions.
+
+---
+
+## Architecture & Security Model
+
+<p align="center">
+  <img src="docs/architecture.png" alt="DualLoginCP Authentication Flow and 3-Layer Vault Architecture" width="100%" />
+</p>
+
+- **3-Layer Defense-in-Depth Vault:** `PBKDF2-HMAC-SHA256` (150,000 iterations, random 128-bit salt) → `AES-256-GCM` → `TPM 2.0` 2048-bit RSA-OAEP-SHA256 (`MS_PLATFORM_CRYPTO_PROVIDER`, graceful DPAPI fallback on non-TPM machines) → `DPAPI` machine scope + strict `SYSTEM`/`Administrators` Registry DACL.
+- **Anti-Brute-Force & Reboot Lock:** Shared failure counter across both slots with exponential backoff (`2s → 5s → 15s → 60s`), persistent Quick PIN lockout on the 5th failed attempt until a full-password logon succeeds, and a volatile Registry key (`HKLM\SOFTWARE\DualLoginCP\BootSession`) that locks Quick PINs immediately if the machine reboots mid-backoff.
+- **Deferred LSA Reset:** Lockout state resets **only** inside `ReportResult` once Windows LSA confirms `STATUS_SUCCESS`.
+
+See [SECURITY.md](SECURITY.md) for the complete threat model, cryptographic specification, and vulnerability disclosure policy.
+
+---
+
+## Password Sync Modes (`RecoveryMode`) Comparison
+
+When you change the Windows password of one of your two accounts, DualLoginCP handles synchronization according to `HKLM\SOFTWARE\DualLoginCP\Config\RecoveryMode` (selectable during `.exe` installation or source build):
+
+| Mode (`RecoveryMode`) | Behavior After a Windows Password Change | Pros | Best For |
 | :--- | :--- | :--- | :--- |
-| **`Hybrid`** *(Khuyên dùng)* | **Gõ mật khẩu mới** → tự dò ngầm tối đa 2 tài khoản (Cách 1).<br>**Quen tay gõ mật khẩu cũ** → khóa đúng tài khoản đó và nhắc nhập mật khẩu mới ngay tại ô nhập (Cách 2). | Linh hoạt nhất; dù nhớ hay quên rằng mình vừa đổi mật khẩu đều tự đồng bộ `PasswordHash` mới + bật `PinNeedsResync = 1`. | **Đa số người dùng** |
-| **`SilentFallback`** *(Cách 1)* | Dùng state machine `GetSerialization` → `ReportResult` → `CredentialsChanged` (không dùng `LogonUserW`, chạy chuẩn cả Microsoft Account), ưu tiên `LastSuccessSlot`, dò tối đa 2 slot. | Trải nghiệm mượt, nhập mật khẩu mới là vào ngay và tự cập nhật hash mới. | Người luôn nhớ mật khẩu mới sau khi đổi |
-| **`ContextualRecovery`** *(Cách 2)* | Mật khẩu cũ khớp hash nhưng Windows trả `STATUS_LOGON_FAILURE` → khóa đúng ngữ cảnh tài khoản đó và hiện lời nhắc *"Mật khẩu của [User] đã thay đổi. Nhập mật khẩu mới để đồng bộ"*. | Không dò chéo sang tài khoản còn lại; hiển thị rõ tên tài khoản cần đồng bộ. | Người muốn kiểm soát chặt không dò slot |
+| **`Hybrid`** *(Recommended)* | **Type the new password** → silently probes up to 2 slots (Method 1).<br>**Accidentally type the old password** → locks onto that exact account and prompts for the new password inline (Method 2). | Most flexible; whether you remember or forget that you changed your password, it auto-syncs the new `PasswordHash` and flags `PinNeedsResync = 1`. | **Most users** |
+| **`SilentFallback`** *(Method 1)* | Uses a native `GetSerialization` → `ReportResult` → `CredentialsChanged` state machine (no `LogonUserW`, works natively with Microsoft Accounts), prioritizing `LastSuccessSlot` and probing up to 2 slots. | Seamless sign-in when typing the new password, automatically updating the stored hash. | Users who always enter the new password after a change |
+| **`ContextualRecovery`** *(Method 2)* | Old password matches stored hash, but Windows LSA returns `STATUS_LOGON_FAILURE` → locks onto that specific account and displays *"Password for [User] has changed. Enter your new password to sync."* | Never probes the alternate slot; explicitly shows which account needs resyncing. | Users who prefer strict zero cross-slot probing |
 
-> **Lưu ý sau khi tự đồng bộ mật khẩu:** Slot vừa đồng bộ sẽ tự động được gắn cờ `PinNeedsResync = 1` (tạm bỏ qua Quick PIN cũ để không gửi nhầm mật khẩu cũ). Sau khi vào Desktop, hãy mở **Start Menu → `DualLoginCP - Update Password & PIN`** để đồng bộ lại Quick PIN.
+> **Note after automatic password sync:** The newly synced slot automatically sets `PinNeedsResync = 1` (temporarily skipping its old Quick PIN so stale credentials are never sent). After signing into Desktop, open **Start Menu → `DualLoginCP - Update Password & PIN`** to re-seal your Quick PIN.
 
 ---
 
-## Cài đặt nhanh bằng trình cài đặt `.exe` (Khuyên dùng)
+## Quick Installation (Recommended)
 
-1. Tải `DualLoginCP-Setup-v1.0.0-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.0.zip` và `SHA256SUMS.txt` tại trang **Releases**.
-2. Kiểm tra tính toàn vẹn file (xem mục SmartScreen & `Get-FileHash` bên dưới).
-3. Chạy `DualLoginCP-Setup-v1.0.0-x64.exe` bằng quyền **Administrator**:
-   - Chọn **1 trong 3 chế độ đồng bộ** (`Hybrid` được chọn mặc định).
-   - Trình cài đặt sẽ copy `DualLoginCP.dll` vào `System32`, cài `DualLoginPinTool.exe` & các script vào `C:\Program Files\DualLoginCP\`, đăng ký Registry và tạo shortcut Start Menu.
-   - Cuối quá trình cài đặt, cửa sổ cấu hình ban đầu cho 2 tài khoản & Quick PIN sẽ tự động mở.
-4. **Cập nhật mật khẩu hoặc đổi Quick PIN về sau:** mở Start Menu → **`DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`).
+1. Download `DualLoginCP-Setup-v1.0.0-x64.exe`, `DualLoginCP-WinPE-Rescue-v1.0.0.zip`, and `SHA256SUMS.txt` from [**GitHub Releases**](https://github.com/drakemanh2k7/DualLoginCP/releases).
+2. Verify file integrity using `SHA256SUMS.txt` (see the SmartScreen & `Get-FileHash` section below).
+3. Run `DualLoginCP-Setup-v1.0.0-x64.exe` as **Administrator**:
+   - Choose **1 of the 3 `RecoveryMode` options** (`Hybrid` is selected by default).
+   - The installer copies `DualLoginCP.dll` to `System32`, installs `DualLoginPinTool.exe` and helper scripts to `C:\Program Files\DualLoginCP\`, registers the Provider & Filter CLSIDs, and creates Start Menu shortcuts.
+   - At the end of setup, the initial configuration wizard opens automatically to configure your 2 accounts and Quick PINs.
+4. **Updating passwords or rotating Quick PINs later:** Open **Start Menu → `DualLoginCP - Update Password & PIN`** (`update-credentials.ps1`).
 
-### Nếu dùng tài khoản Microsoft (MSA) trên Windows 11
-Bắt buộc vào **Settings → Accounts → Sign-in options** và **TẮT** mục:
+### Important Note for Microsoft Accounts (MSA) on Windows 11
+Before signing out, open **Settings → Accounts → Sign-in options** and turn **OFF**:
 > *"For improved security, only allow Windows Hello sign-in for Microsoft accounts on this device"*
 
 ---
 
-## Cảnh báo Windows SmartScreen ("Unknown publisher") & Xác minh `SHA256SUMS.txt`
+## Windows SmartScreen ("Unknown publisher") & `SHA256SUMS.txt` Verification
 
-Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp từ GitHub Actions (chưa mua chứng chỉ EV Code Signing thương mại), Windows SmartScreen có thể hiển thị cảnh báo **"Windows protected your PC — Unknown publisher"** khi chạy lần đầu.
+Because DualLoginCP is an independent open-source project published directly from GitHub Actions without a commercial EV Code Signing certificate, Windows SmartScreen may display **"Windows protected your PC — Unknown publisher"** on first launch.
 
-Để xác minh bộ cài là nguyên bản, chưa bị chỉnh sửa:
-1. Mở PowerShell tại thư mục chứa file đã tải và chạy:
+To verify that your downloaded files are genuine and unmodified:
+1. Open PowerShell in your download folder and run:
    ```powershell
    Get-FileHash .\DualLoginCP-Setup-v1.0.0-x64.exe -Algorithm SHA256
    Get-FileHash .\DualLoginCP-WinPE-Rescue-v1.0.0.zip -Algorithm SHA256
    ```
-2. Đối chiếu chuỗi `Hash` nhận được với tệp **`SHA256SUMS.txt`** đi kèm trong cùng bản Release (hoặc tự biên dịch trực tiếp từ mã nguồn theo hướng dẫn bên dưới).
-3. Nếu mã băm khớp 100%, nhấn **More info → Run anyway** trên hộp thoại SmartScreen để tiếp tục cài đặt.
+2. Compare the resulting `Hash` values against **`SHA256SUMS.txt`** from the same GitHub Release (or compile from source directly using the build instructions below).
+3. Once verified 100%, click **More info → Run anyway** on the SmartScreen prompt to proceed.
 
 ---
 
@@ -59,69 +114,70 @@ Vì đây là dự án mã nguồn mở độc lập phát hành trực tiếp t
 
 > Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
 >
-> *(Chú thích: Chữ ký số SignPath Foundation áp dụng cho các bản phát hành chính thức sau khi đơn đăng ký SignPath Foundation được xét duyệt. Trong thời gian chờ duyệt đối với bản `v1.0.0` hiện tại, vui lòng xác minh tệp cài đặt bằng `SHA256SUMS.txt` theo hướng dẫn ở mục SmartScreen phía trên.)*
+> *(Note: SignPath Foundation code signing applies to official releases once the SignPath Foundation application is approved. While approval is pending for `v1.0.0`, please verify release files using `SHA256SUMS.txt` as shown in the SmartScreen section above.)*
 
 ### Build & Signing Transparency
-- **Automated Public Builds Only:** Toàn bộ tệp phát hành (`.exe`, `.dll`) chỉ được biên dịch tự động trên **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) từ mã nguồn công khai tại `https://github.com/drakemanh2k7/DualLoginCP`. Không ký các tệp biên dịch cục bộ từ máy cá nhân.
+- **Automated Public Builds Only:** All release binaries (`.exe`, `.dll`) are built exclusively on **GitHub Actions** ([`.github/workflows/build.yml`](.github/workflows/build.yml)) from the public source code at `https://github.com/drakemanh2k7/DualLoginCP`. Locally compiled binaries are never signed.
 - **Team Roles (SignPath Foundation):**
   - **Authors / Committers:** `drakemanh2k7`
   - **Reviewers:** `drakemanh2k7`
   - **Approvers:** `drakemanh2k7`
-- **Privacy Policy:** DualLoginCP hoạt động hoàn toàn ngoại tuyến (**100% offline**) trên máy tính cục bộ. Phần mềm **không thu thập, không lưu trữ từ xa và không gửi bất kỳ dữ liệu người dùng, thông tin đăng nhập hay telemetry nào** ra bên ngoài.
+- **Privacy Policy:** DualLoginCP operates **100% offline** on the local computer. The software **does not collect, store remotely, or transmit any user data, credentials, or telemetry** of any kind.
 
 ---
 
-## Checklist BẮT BUỘC trước khi khởi động lại máy
+## Mandatory Checklist Before First Reboot
 
-Trước khi restart máy lần đầu sau khi cài DualLoginCP, hãy kiểm tra đủ 4 mục sau:
-1. **Sao lưu BitLocker Recovery Key (48 số)** ra ngoài máy (giấy, điện thoại, hoặc tài khoản Microsoft) nếu máy có bật BitLocker / Device Encryption.
-2. **Ghi nhớ / lưu mật khẩu đầy đủ** của cả 2 tài khoản Windows.
-3. **Chép sẵn `uninstall_winpe.bat`** (từ `C:\Program Files\DualLoginCP\` hoặc gói `DualLoginCP-WinPE-Rescue-v1.0.0.zip`) ra USB cứu hộ.
-4. **Kiểm tra UAC:** mở thử `cmd` → **Run as administrator** để xác nhận hộp thoại UAC hiển thị bình thường trước khi khởi động lại.
+Before restarting your machine for the first time after installing DualLoginCP, confirm all 4 items:
+1. **Back up your 48-digit BitLocker Recovery Key** externally (paper, phone, or Microsoft account) if BitLocker / Device Encryption is enabled.
+2. **Keep the full Windows passwords** for both accounts safely recorded.
+3. **Copy `uninstall_winpe.bat`** (from `C:\Program Files\DualLoginCP\` or `DualLoginCP-WinPE-Rescue-v1.0.0.zip`) onto a rescue USB drive.
+4. **Verify UAC:** Open Start → right-click `cmd` → **Run as administrator** to confirm the UAC dialog renders normally before rebooting.
 
 ---
 
-## Tự build từ mã nguồn (Build from Source)
+## Build from Source
 
-### Yêu cầu
+### Requirements
 - Windows 10 / 11 x64
-- Visual Studio 2022 trở lên (hoặc Build Tools) với workload **Desktop development with C++** và Windows 10/11 SDK
-- *(Tuỳ chọn)* [Inno Setup 6](https://jrsoftware.org/isinfo.php) nếu muốn đóng gói lại file `.exe`
+- Visual Studio 2022 or newer (or Build Tools) with **Desktop development with C++** and Windows 10/11 SDK
+- *(Optional)* [Inno Setup 6](https://jrsoftware.org/isinfo.php) to package the `.exe` installer
 
-### Các bước build
+### Build Steps
 ```powershell
-# Chạy script build tương tác (bắt buộc chọn 1 trong 3 RecoveryMode mặc định)
+# Interactive build script (prompts for default RecoveryMode)
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1
 
-# Hoặc truyền trực tiếp chế độ qua tham số:
+# Or pass RecoveryMode non-interactively:
 powershell -ExecutionPolicy Bypass -File .\scripts\build.ps1 -RecoveryMode Hybrid
 ```
-Kết quả biên dịch nằm tại `src\x64\Release\DualLoginCP.dll` và `src\x64\Release\DualLoginPinTool.exe`.
+Compiled outputs are placed in `src\x64\Release\DualLoginCP.dll` and `src\x64\Release\DualLoginPinTool.exe`.
 
-*(Tuỳ chọn build tĩnh)* Nếu muốn nhúng sẵn fallback hash vào DLL, sao chép `src\ConfigHashes.example.h` thành `src\ConfigHashes.h` (hoặc chạy `scripts\gen-hash.ps1`) rồi build với `-UseStaticFallback`. **Không bao giờ commit `src\ConfigHashes.h` lên GitHub.**
+*(Optional static fallback build)* To compile static fallback hashes into the DLL, copy `src\ConfigHashes.example.h` to `src\ConfigHashes.h` (or run `scripts\gen-hash.ps1`) and build with `-UseStaticFallback`. **Never commit `src\ConfigHashes.h` to GitHub.**
 
 ---
 
-## Gỡ bỏ & Cứu hộ (Safe Mode / WinPE + BitLocker)
+## Uninstall & Offline Rescue (Safe Mode / WinPE + BitLocker)
 
-### Cách 1: Gỡ trực tiếp trên Windows hoặc Safe Mode
-- Mở **Settings → Apps → Installed apps → DualLoginCP → Uninstall**, hoặc chọn **Start Menu → Uninstall DualLoginCP**.
+### Method 1: Uninstall Directly in Windows or Safe Mode
+- Open **Settings → Apps → Installed apps → DualLoginCP → Uninstall**, or select **Start Menu → Uninstall DualLoginCP**.
 
-### Cách 2: Cứu hộ ngoại tuyến qua WinPE / WinRE Command Prompt
-1. Khởi động vào **WinRE** (*Troubleshoot → Advanced options → Command Prompt*) hoặc USB **WinPE**.
-2. **Nếu ổ Windows bật BitLocker**, kiểm tra ký tự ổ đĩa và mở khóa trước:
+### Method 2: Offline Rescue via WinPE / WinRE Command Prompt
+1. Boot into **WinRE** (*Hold Shift while clicking Restart → Troubleshoot → Advanced options → Command Prompt*) or a bootable **WinPE / Windows Setup USB** (`Shift+F10`).
+2. **If your Windows partition uses BitLocker**, inspect drive letters and unlock the volume first:
    ```cmd
    manage-bde -status
-   manage-bde -unlock C: -RecoveryPassword <nhap-48-so-recovery-key>
+   manage-bde -unlock C: -RecoveryPassword <your-48-digit-recovery-key>
    ```
-   *(Thay `C:` bằng ký tự ổ chứa thư mục `\Windows` thực tế trong WinPE/WinRE).*
-3. Chạy `uninstall_winpe.bat` (từ USB cứu hộ hoặc `C:\Program Files\DualLoginCP\uninstall_winpe.bat`).
-   Script sẽ tự động dò ổ Windows, xóa `DualLoginCP.dll`, nạp offline hive `SOFTWARE`, xóa toàn bộ khóa Provider / Filter / CLSID / `DualLoginCP`, rồi gỡ nạp hive an toàn.
-4. Khởi động lại máy — màn hình đăng nhập mặc định của Windows sẽ hoạt động trở lại ngay lập tức.
+   *(Replace `C:` with the actual drive letter containing `\Windows` inside WinPE/WinRE).*
+3. Run `uninstall_winpe.bat` (from your rescue USB or `C:\Program Files\DualLoginCP\uninstall_winpe.bat`).
+   The script automatically detects the Windows drive, removes `DualLoginCP.dll`, mounts the offline `SOFTWARE` hive, deletes all DualLoginCP Provider / Filter / CLSID / Config keys, and cleanly unmounts the hive.
+4. Restart the PC — the standard Windows sign-in screen is immediately restored.
 
 ---
 
-## Bảo mật & Giấy phép
-- Chi tiết mô hình mã hóa 3 lớp (`PBKDF2 + AES-256-GCM + TPM 2.0 + DPAPI + ACL`), cơ chế chống brute-force / Reboot Lock và cách báo cáo lỗ hổng: xem [SECURITY.md](SECURITY.md).
-- Lịch sử phiên bản: xem [CHANGELOG.md](CHANGELOG.md).
-- Giấy phép: [MIT License](LICENSE).
+## Security, Changelog & License
+
+- **Security Policy & Threat Model:** [SECURITY.md](SECURITY.md)
+- **Version History:** [CHANGELOG.md](CHANGELOG.md)
+- **License:** [MIT License](LICENSE)
